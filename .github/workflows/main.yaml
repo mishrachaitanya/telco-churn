@@ -24,13 +24,12 @@ jobs:
       - name: Configure Docker
         run: gcloud auth configure-docker us-central1-docker.pkg.dev
 
-      # 4️⃣ Build Docker image (fetching model from GCS)
-      - name: Build Docker image
+      # 4️⃣ Download model + Build Docker image
+      - name: Download model and build Docker image
         run: |
+          gcloud storage cp gs://$GCS_BUCKET/models/model.joblib model.joblib
           IMAGE="us-central1-docker.pkg.dev/durable-unity-468703-a2/my-repo/demo_log:${GITHUB_SHA}"
-          docker build \
-            --build-arg GCS_BUCKET=${{ secrets.GCS_BUCKET }} \
-            -t $IMAGE .
+          docker build --build-arg MODEL_FILE=model.joblib -t $IMAGE .
           echo "IMAGE=$IMAGE" >> $GITHUB_ENV
 
       # 5️⃣ Push Docker image to Artifact Registry
