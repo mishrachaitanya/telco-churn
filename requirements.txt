@@ -1,0 +1,29 @@
+fastapi
+pydantic
+uvicorn[standard]
+
+joblib
+numpy
+pandas
+scikit-learn
+imblearn
+
+fairlearn
+shap
+evidently
+
+# OpenTelemetry core packages
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-exporter-gcp-trace
+
+# Google Cloud clients
+google-cloud-storage
+google-cloud-logging
+google-cloud-bigquery
+
+# Utils
+pyyaml
+requests
+matplotlib
+
