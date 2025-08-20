@@ -1,17 +1,24 @@
-# 1. Use official Python base image
+# Base image
 FROM python:3.11-slim
 
-# 2. Set working directory
 WORKDIR /app
 
-# 3. Copy files
+# Copy requirements first and install
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install google-cloud-storage
+
+# Copy app files
 COPY . /app
 
-# 4. Install dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Download model from GCS (bucket name will be passed as build arg)
+ARG GCS_BUCKET
+ENV GCS_BUCKET=${GCS_BUCKET}
+RUN python -c "from google.cloud import storage; \
+client=storage.Client(); \
+bucket=client.bucket('${GCS_BUCKET}'); \
+bucket.blob('models/model.joblib').download_to_filename('/app/model.joblib')"
 
-# 5. Expose port
 EXPOSE 8200
-
-# 6. Command to run the server
 CMD ["uvicorn", "demo_log:app", "--host", "0.0.0.0", "--port", "8200"]
+

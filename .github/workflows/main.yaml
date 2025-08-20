@@ -1,4 +1,4 @@
-name: CI/CD - Telco Churn ML
+name: CI/CD - Credit Card Fraud ML
 
 on:
   push:
@@ -24,18 +24,20 @@ jobs:
       - name: Configure Docker
         run: gcloud auth configure-docker us-central1-docker.pkg.dev
 
-      # 4️⃣ Build Docker image
+      # 4️⃣ Build Docker image (fetching model from GCS)
       - name: Build Docker image
         run: |
           IMAGE="us-central1-docker.pkg.dev/durable-unity-468703-a2/my-repo/demo_log:${GITHUB_SHA}"
-          docker build -t $IMAGE .
+          docker build \
+            --build-arg GCS_BUCKET=${{ secrets.GCS_BUCKET }} \
+            -t $IMAGE .
           echo "IMAGE=$IMAGE" >> $GITHUB_ENV
 
       # 5️⃣ Push Docker image to Artifact Registry
       - name: Push Docker image
         run: docker push $IMAGE
 
-      # 6️⃣ Get GKE credentials (uses workload identity plugin automatically)
+      # 6️⃣ Get GKE credentials (handles auth plugin automatically)
       - name: Get GKE credentials
         uses: google-github-actions/get-gke-credentials@v1
         with:
@@ -46,7 +48,7 @@ jobs:
       # 7️⃣ Deploy to GKE
       - name: Deploy to GKE
         run: |
-          # Replace image line in deployment.yaml with the newly built image
+          # Update deployment.yaml with new image tag
           sed -i "s|image: .*|image: $IMAGE|" deployment.yaml
 
           # Apply manifests
