@@ -27,7 +27,7 @@ jobs:
       # 4️⃣ Download model + Build Docker image
       - name: Download model and build Docker image
         run: |
-          gcloud storage cp gs://$GCS_BUCKET/models/model.joblib model.joblib
+          gcloud storage cp gs://telco-churn/models/model.joblib model.joblib
           IMAGE="us-central1-docker.pkg.dev/durable-unity-468703-a2/my-repo/demo_log:${GITHUB_SHA}"
           docker build --build-arg MODEL_FILE=model.joblib -t $IMAGE .
           echo "IMAGE=$IMAGE" >> $GITHUB_ENV
